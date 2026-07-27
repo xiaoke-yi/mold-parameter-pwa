@@ -1,0 +1,14 @@
+{
+  "name": "打样中心模具参数库",
+  "short_name": "模具参数库",
+  "description": "记录射出、开关模、托模、油管和图文备注参数",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#12343b",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

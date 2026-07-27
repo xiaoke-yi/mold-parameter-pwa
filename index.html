@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12343b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="模具参数库">
+  <title>模具参数库</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backBtn" class="icon-btn back hidden" aria-label="返回">‹</button>
+    <div class="brand"><span class="mark">模</span><div><strong>模具参数库</strong><small>打样中心调机参考</small></div></div>
+    <button id="newBtn" class="top-action">＋ 新建</button>
+  </header>
+
+  <main class="shell">
+    <aside id="listView" class="list-view">
+      <div class="search"><input id="searchInput" type="search" placeholder="搜索模具编号、名称、产品…"></div>
+      <div class="backup-actions">
+        <button id="exportBtn">导出备份</button>
+        <label>导入备份<input id="importInput" type="file" accept="application/json"></label>
+      </div>
+      <div id="offlineHint" class="offline-hint hidden">当前处于离线状态，仍可正常查看和编辑。</div>
+      <div class="list-title"><span>模具列表</span><span id="countBadge">0</span></div>
+      <div id="moldList" class="mold-list"></div>
+    </aside>
+
+    <section id="editorView" class="editor-view hidden-mobile">
+      <div id="emptyState" class="empty-state hidden"><div>⌁</div><h2>暂无模具记录</h2><p>点击右上角新建第一套模具。</p></div>
+      <div id="editor">
+        <div class="record-head">
+          <div><span class="eyebrow">当前模具</span><h1 id="recordTitle">—</h1><p id="updatedText">—</p></div>
+          <button id="deleteBtn" class="text-danger">删除</button>
+        </div>
+
+        <nav id="tabs" class="tabs">
+          <button class="active" data-tab="basic">基本</button>
+          <button data-tab="injection">射出</button>
+          <button data-tab="clamp">开关模</button>
+          <button data-tab="ejector">托模</button>
+          <button data-tab="hose">油管</button>
+          <button data-tab="notes">备注</button>
+        </nav>
+
+        <div class="panels">
+          <section class="panel active" data-panel="basic">
+            <div class="section-heading"><h2>基本信息</h2><p>快速识别模具与适用机台</p></div>
+            <div class="card form-grid">
+              <label><span>模具编号 *</span><input data-field="code"></label>
+              <label><span>模具名称 *</span><input data-field="name"></label>
+              <label><span>适用机台</span><input data-field="machine"></label>
+              <label><span>产品 / 料号</span><input data-field="product"></label>
+              <label><span>材料</span><input data-field="material"></label>
+              <label><span>记录人</span><input data-field="owner"></label>
+              <label><span>状态</span><select data-field="status"><option>可用</option><option>待验证</option><option>维修中</option><option>停用</option></select></label>
+              <label class="wide"><span>换模快速提示</span><textarea data-field="quick_tip" rows="4" placeholder="最需要先知道的事项…"></textarea></label>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="injection">
+            <div class="section-heading"><h2>射出参数</h2><p>左右滑动查看各段</p></div>
+            <div class="card"><h3>射出阶段</h3><div id="injectionStages" class="stage-strip"></div></div>
+            <div class="card mini-grid"><label><span>转保压方式</span><select data-field="transfer_mode"><option>时间</option><option>位置</option><option>压力</option></select></label><label><span>转保压数值</span><input data-field="transfer_value" inputmode="decimal"></label></div>
+            <div class="card"><h3>保压阶段</h3><div id="holdingStages" class="stage-strip"></div></div>
+          </section>
+
+          <section class="panel" data-panel="clamp">
+            <div class="section-heading"><h2>模座 / 开关模</h2><p>左右滑动查看各段</p></div>
+            <div class="card mini-grid three"><label><span>开模行程</span><input data-field="open_stroke" inputmode="decimal"></label><label><span>模座位置</span><input data-field="platen_position" inputmode="decimal"></label><label><span>推力座位置</span><input data-field="thrust_position" inputmode="decimal"></label></div>
+            <div class="card"><h3>开模设定</h3><div id="openStages" class="stage-strip"></div></div>
+            <div class="card"><h3>关模设定</h3><div id="closeStages" class="stage-strip"></div></div>
+          </section>
+
+          <section class="panel" data-panel="ejector">
+            <div class="section-heading"><h2>托模参数</h2><p>托进与托退设置</p></div>
+            <div class="card mini-grid three"><label><span>托模方式</span><select data-field="ejector_mode"><option>定次</option><option>保持</option><option>震动</option></select></label><label><span>托模次数</span><input data-field="ejector_count" inputmode="numeric"></label><label><span>托模位置</span><input data-field="ejector_position" inputmode="decimal"></label></div>
+            <div class="card"><h3>托进设定</h3><div id="ejectForwardStages" class="stage-strip"></div></div>
+            <div class="card"><h3>托退设定</h3><div id="ejectBackStages" class="stage-strip"></div></div>
+          </section>
+
+          <section class="panel" data-panel="hose">
+            <div class="section-heading"><h2>油管使用</h2><p>直接输入文字或上传照片即可</p></div>
+            <div class="card simple-note"><textarea id="hoseText" rows="8" placeholder="例如：左侧两根油管接抽芯，红色接A口；也可以直接拍照上传。"></textarea><label class="upload-button">📷 添加图片<input id="hoseUpload" type="file" accept="image/*" multiple></label><div id="hoseImages" class="image-grid"></div></div>
+          </section>
+
+          <section class="panel" data-panel="notes">
+            <div class="section-heading"><h2>图文备注</h2><p>记录调机经验、问题处理和注意事项</p></div>
+            <div class="card simple-note"><textarea id="notesText" rows="8" placeholder="输入文字备注…"></textarea><label class="upload-button">📷 添加图片<input id="notesUpload" type="file" accept="image/*" multiple></label><div id="notesImages" class="image-grid"></div></div>
+          </section>
+        </div>
+
+        <div class="save-bar"><span id="saveState">已保存</span><button id="saveBtn">保存更改</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
